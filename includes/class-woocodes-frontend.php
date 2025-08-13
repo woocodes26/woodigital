@@ -20,6 +20,7 @@ class WooCodes_Frontend {
      */
     public function __construct() {
         add_action('woocommerce_thankyou', array($this, 'woocodes_display_codes_on_thankyou'), 20);
+        add_action('woocommerce_view_order', array($this, 'woocodes_display_codes_on_thankyou'), 20);
         add_action('wp_enqueue_scripts', array($this, 'woocodes_frontend_styles'));
         add_filter('woocommerce_is_purchasable', array($this, 'woocodes_check_product_stock'), 10, 2);
         add_action('woocommerce_single_product_summary', array($this, 'woocodes_display_codes_availability'), 25);
@@ -29,18 +30,17 @@ class WooCodes_Frontend {
      * Enqueue frontend styles
      */
     public function woocodes_frontend_styles() {
-        if (is_wc_endpoint_url('order-received') || is_product()) {
-            wp_enqueue_style(
-                'woocodes-frontend',
-                WOOCODES_PLUGIN_URL . 'assets/css/frontend.css',
-                array(),
-                WOOCODES_VERSION
-            );
+        $is_view_order = function_exists('is_wc_endpoint_url') &&
+            (is_wc_endpoint_url('order-received') || is_wc_endpoint_url('view-order'));
+        $is_product_page = function_exists('is_product') && is_product();
+
+        if ($is_view_order || $is_product_page) {
+            wp_enqueue_style('woocodes-frontend', WOOCODES_PLUGIN_URL . 'assets/css/frontend.css', array(), WOOCODES_VERSION);
         }
     }
 
     /**
-     * Display codes on order thank you page
+     * Display codes on order thank you page and customer view order page
      *
      * @param int $order_id Order ID
      */
@@ -69,7 +69,7 @@ class WooCodes_Frontend {
         if (empty($codes_data)) {
             return;
         }
-
+        
         $this->woocodes_render_thankyou_codes($codes_data);
     }
 
