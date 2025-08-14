@@ -32,10 +32,6 @@ if (!defined('ABSPATH')) {
     exit('Direct access denied.');
 }
 
-// Prevent direct access
-if (!defined('ABSPATH')) {
-    exit('Direct access denied.');
-}
 
 // Define plugin constants
 define('WOOCODES_VERSION', '1.2.0');
@@ -238,4 +234,5 @@ function WooCodes() {
 }
 
 // Global for backwards compatibility
+
 $GLOBALS['woocodes'] = WooCodes();
